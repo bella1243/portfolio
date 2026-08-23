@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   X,
   ArrowLeft,
   ExternalLink,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Instagram,
+  Youtube,
   Wine,
   AlertTriangle,
   MapPin,
@@ -60,6 +63,7 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { resolveProjectImages, type Project } from '../../data/projects'
+import { useSwipeNavigation } from '../../hooks/useSwipeNavigation'
 import ProjectImageStack from './ProjectImageStack'
 
 const featureIconMap: Record<string, LucideIcon> = {
@@ -122,7 +126,42 @@ interface ProjectModalProps {
 
 export default function ProjectModal({ project, Icon, onClose }: ProjectModalProps) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
+  const [demoMenuOpen, setDemoMenuOpen] = useState(false)
+  const demoMenuRef = useRef<HTMLDivElement>(null)
   const images = project ? resolveProjectImages(project) : []
+
+  const goLightboxNext = useCallback(() => {
+    setLightboxIndex((i) => ((i ?? 0) + 1) % images.length)
+  }, [images.length])
+
+  const goLightboxPrev = useCallback(() => {
+    setLightboxIndex((i) => ((i ?? 0) - 1 + images.length) % images.length)
+  }, [images.length])
+
+  const {
+    dragOffset: lightboxDragOffset,
+    isDragging: lightboxDragging,
+    handlers: lightboxSwipeHandlers,
+  } = useSwipeNavigation(goLightboxNext, goLightboxPrev, {
+    enabled: lightboxIndex !== null && images.length > 1,
+  })
+
+  useEffect(() => {
+    setDemoMenuOpen(false)
+  }, [project?.title])
+
+  useEffect(() => {
+    if (!demoMenuOpen) return
+
+    const onPointerDown = (e: MouseEvent) => {
+      if (demoMenuRef.current && !demoMenuRef.current.contains(e.target as Node)) {
+        setDemoMenuOpen(false)
+      }
+    }
+
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => document.removeEventListener('pointerdown', onPointerDown)
+  }, [demoMenuOpen])
 
   useEffect(() => {
     if (!project) {
@@ -228,7 +267,54 @@ export default function ProjectModal({ project, Icon, onClose }: ProjectModalPro
                       {project.tagline}
                     </p>
                     {!project.hideLiveDemo &&
-                      (project.liveUrl ? (
+                      (project.liveDemoOptions?.length ? (
+                        <div ref={demoMenuRef} className="relative inline-block">
+                          <button
+                            type="button"
+                            onClick={() => setDemoMenuOpen((open) => !open)}
+                            aria-expanded={demoMenuOpen}
+                            aria-haspopup="menu"
+                            className="project-detail-cta group inline-flex items-center gap-2.5 rounded-full px-6 py-3 text-sm font-semibold shadow-lg shadow-black/20 hover:scale-[1.02] active:scale-[0.98] transition-transform"
+                          >
+                            Live Demo
+                            <ChevronDown
+                              className={`w-4 h-4 transition-transform ${demoMenuOpen ? 'rotate-180' : ''}`}
+                            />
+                          </button>
+
+                          {demoMenuOpen && (
+                            <div
+                              role="menu"
+                              className="absolute left-0 top-[calc(100%+0.5rem)] z-20 min-w-[12rem] overflow-hidden rounded-2xl border border-white/12 liquid-glass-panel p-1.5 shadow-xl"
+                            >
+                              {project.liveDemoOptions.map((option) => {
+                                const OptionIcon =
+                                  option.label.toLowerCase() === 'instagram'
+                                    ? Instagram
+                                    : option.label.toLowerCase() === 'youtube'
+                                      ? Youtube
+                                      : ExternalLink
+
+                                return (
+                                  <a
+                                    key={option.label}
+                                    href={option.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    role="menuitem"
+                                    onClick={() => setDemoMenuOpen(false)}
+                                    className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-gray-100 transition-colors hover:bg-white/10"
+                                  >
+                                    <OptionIcon className="h-4 w-4 shrink-0 text-amber-400" />
+                                    {option.label}
+                                    <ExternalLink className="ml-auto h-3.5 w-3.5 text-gray-500" />
+                                  </a>
+                                )
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      ) : project.liveUrl ? (
                         <a
                           href={project.liveUrl}
                           target="_blank"
@@ -363,15 +449,19 @@ export default function ProjectModal({ project, Icon, onClose }: ProjectModalPro
                     </p>
                   </div>
 
-                  <div className="relative flex w-full items-center justify-center gap-3">
+                  <div
+                    className={`relative flex w-full items-center justify-center gap-3 ${
+                      images.length > 1
+                        ? 'touch-pan-y select-none cursor-grab'
+                        : ''
+                    } ${lightboxDragging ? 'cursor-grabbing' : ''}`}
+                    {...(images.length > 1 ? lightboxSwipeHandlers : {})}
+                    aria-label={images.length > 1 ? 'Swipe or drag to change photo' : undefined}
+                  >
                     {images.length > 1 && (
                       <button
                         type="button"
-                        onClick={() =>
-                          setLightboxIndex(
-                            (lightboxIndex - 1 + images.length) % images.length
-                          )
-                        }
+                        onClick={goLightboxPrev}
                         className="absolute left-0 z-10 hidden sm:inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/15"
                         aria-label="Previous photo"
                       >
@@ -382,15 +472,22 @@ export default function ProjectModal({ project, Icon, onClose }: ProjectModalPro
                     <img
                       src={images[lightboxIndex]}
                       alt={`${project.title} full view ${lightboxIndex + 1}`}
-                      className="max-h-[80vh] w-auto max-w-full rounded-xl object-contain shadow-2xl"
+                      className="max-h-[80vh] w-auto max-w-full rounded-xl object-contain shadow-2xl pointer-events-none"
+                      style={
+                        lightboxDragOffset
+                          ? {
+                              transform: `translateX(${lightboxDragOffset * 0.35}px)`,
+                              transition: 'none',
+                            }
+                          : undefined
+                      }
+                      draggable={false}
                     />
 
                     {images.length > 1 && (
                       <button
                         type="button"
-                        onClick={() =>
-                          setLightboxIndex((lightboxIndex + 1) % images.length)
-                        }
+                        onClick={goLightboxNext}
                         className="absolute right-0 z-10 hidden sm:inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/15"
                         aria-label="Next photo"
                       >

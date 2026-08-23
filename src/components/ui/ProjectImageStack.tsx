@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight, Expand, ImageIcon } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { useSwipeNavigation } from '../../hooks/useSwipeNavigation'
 
 interface ProjectImageStackProps {
   images: string[]
@@ -24,6 +25,14 @@ export default function ProjectImageStack({
 }: ProjectImageStackProps) {
   const [active, setActive] = useState(0)
   const count = images.length
+
+  const goNext = () => setActive((i) => (i + 1) % count)
+  const goPrev = () => setActive((i) => (i - 1 + count) % count)
+
+  const { dragOffset, isDragging, handlers } = useSwipeNavigation(goNext, goPrev, {
+    enabled: count > 1,
+    onTap: () => onOpenLightbox(active),
+  })
 
   if (count === 0) {
     return (
@@ -51,9 +60,6 @@ export default function ProjectImageStack({
     )
   }
 
-  const goNext = () => setActive((i) => (i + 1) % count)
-  const goPrev = () => setActive((i) => (i - 1 + count) % count)
-
   const leftIndex = count > 1 ? (active - 1 + count) % count : null
   const rightIndex = count > 1 ? (active + 1) % count : null
   const showBothSides = count >= 3
@@ -75,9 +81,26 @@ export default function ProjectImageStack({
     center: `${cardBase} z-[2] -translate-x-[8px] translate-y-[10px] -rotate-[5deg] scale-100 opacity-100`,
   } as const
 
+  const stackClassName = [
+    'relative mx-auto aspect-[3/4] w-[88%] xs:w-[82%] sm:w-[78%] overflow-visible project-image-stack',
+    count > 1 ? 'touch-pan-y select-none cursor-grab' : '',
+    isDragging ? 'cursor-grabbing' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
   return (
     <div className="relative mx-auto w-full max-w-[420px] min-w-0 isolate">
-      <div className="relative mx-auto aspect-[3/4] w-[88%] xs:w-[82%] sm:w-[78%] overflow-visible project-image-stack">
+      <div
+        className={stackClassName}
+        style={
+          dragOffset
+            ? { transform: `translateX(${dragOffset * 0.3}px)`, transition: 'none' }
+            : undefined
+        }
+        {...(count > 1 ? handlers : {})}
+        aria-label={count > 1 ? 'Swipe or drag to change photo' : undefined}
+      >
         {layers.map(({ side, imageIndex }) => {
           const isFront = side === 'center'
           const className =
@@ -85,39 +108,66 @@ export default function ProjectImageStack({
               ? `${cardBase} z-[2] opacity-100`
               : poseClass[side]
 
+          if (isFront) {
+            const frontProps =
+              count === 1
+                ? {
+                    role: 'button' as const,
+                    tabIndex: 0,
+                    onClick: () => onOpenLightbox(imageIndex),
+                    onKeyDown: (e: React.KeyboardEvent) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        onOpenLightbox(imageIndex)
+                      }
+                    },
+                  }
+                : {}
+
+            return (
+              <div
+                key={`${side}-${imageIndex}`}
+                className={className}
+                aria-label={`Photo ${imageIndex + 1} of ${count}`}
+                {...frontProps}
+              >
+                <img
+                  src={images[imageIndex]}
+                  alt={`${title} photo ${imageIndex + 1}`}
+                  className="h-full w-full object-cover pointer-events-none"
+                  width={420}
+                  height={560}
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                />
+                <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/70 border border-white/15 px-2.5 py-1 text-[11px] font-medium text-white pointer-events-none">
+                  <Expand className="w-3 h-3" />
+                  View full
+                </span>
+              </div>
+            )
+          }
+
           return (
             <button
               key={`${side}-${imageIndex}`}
               type="button"
-              onClick={() => {
-                if (isFront) onOpenLightbox(imageIndex)
-                else if (side === 'left') goPrev()
-                else goNext()
-              }}
+              onClick={() => (side === 'left' ? goPrev() : goNext())}
               className={className}
-              aria-label={
-                isFront
-                  ? `View full photo ${imageIndex + 1}`
-                  : `Show photo ${imageIndex + 1}`
-              }
+              aria-label={`Show photo ${imageIndex + 1}`}
             >
               <img
                 src={images[imageIndex]}
                 alt={`${title} photo ${imageIndex + 1}`}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover pointer-events-none"
                 width={420}
                 height={560}
                 loading="lazy"
                 decoding="async"
                 draggable={false}
               />
-              {!isFront && <span className="absolute inset-0 bg-black/20" aria-hidden />}
-              {isFront && (
-                <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/70 border border-white/15 px-2.5 py-1 text-[11px] font-medium text-white">
-                  <Expand className="w-3 h-3" />
-                  View full
-                </span>
-              )}
+              <span className="absolute inset-0 bg-black/20 pointer-events-none" aria-hidden />
             </button>
           )
         })}

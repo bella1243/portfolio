@@ -30,6 +30,8 @@ export interface Project {
   /** Temporarily hide this project from the portfolio grid */
   hidden?: boolean
   liveUrl?: string
+  /** Multiple live demo destinations — shows a picker when clicked */
+  liveDemoOptions?: { label: string; url: string }[]
   githubUrl?: string
 }
 
@@ -308,8 +310,10 @@ export const projects: Project[] = [
     duration: '2025',
     type: 'Web Application',
     status: 'Completed',
-    
-    liveUrl: 'https://clone-lyart-iota.vercel.app/',
+    liveDemoOptions: [
+      { label: 'Instagram', url: 'https://doggram-sage.vercel.app/' },
+      { label: 'YouTube', url: 'https://clone-lyart-iota.vercel.app/' },
+    ],
   },
 
   {
