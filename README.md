@@ -31,5 +31,9 @@ A portfolio website built with React, Tailwind CSS, and Framer Motion.
 npm install
 npm run dev
 ```
-https://portfolio-pearl-three-q96bb0ecft.vercel.app/
+```
+
+- **web access** https://portfolio-pearl-three-q96bb0ecft.vercel.app/
+
+```
 
