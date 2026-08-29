@@ -746,8 +746,7 @@ html.project-modal-open {
 }
 
 html.project-modal-open .scroll-progress-track,
-html.project-modal-open .floating-contact-btn,
-html.project-modal-open .back-to-top-btn {
+html.project-modal-open .floating-contact-btn {
   visibility: hidden;
   pointer-events: none;
 }

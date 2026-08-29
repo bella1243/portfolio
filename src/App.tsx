@@ -2,7 +2,6 @@ import { motion } from 'framer-motion'
 import AnimatedBackground from './components/ui/AnimatedBackground'
 import CustomCursor from './components/ui/CustomCursor'
 import ScrollProgress from './components/ui/ScrollProgress'
-import BackToTop from './components/ui/BackToTop'
 import FloatingContact from './components/ui/FloatingContact'
 import LoadingScreen from './components/ui/LoadingScreen'
 import Header from './components/layout/Header'
@@ -30,7 +29,6 @@ function App() {
       <CustomCursor />
       <ScrollProgress />
       <FloatingContact />
-      <BackToTop />
 
       <a
         href="#main-content"
