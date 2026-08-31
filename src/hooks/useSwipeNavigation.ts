@@ -77,8 +77,7 @@ export function useSwipeNavigation(
       if (wasDragging) {
         try {
           e.currentTarget.releasePointerCapture(e.pointerId)
-        } catch {
-          /* pointer may already be released */
+        } catch {        
         }
       }
 

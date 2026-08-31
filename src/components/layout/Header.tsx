@@ -91,7 +91,7 @@ export default function Header({ activeSection, theme, onToggleTheme }: HeaderPr
                     href={link.href}
                     onClick={handleNavClick}
                     className="block px-4 py-3 rounded-lg text-gray-300 hover:bg-white/5 hover:text-amber-400 transition-colors"
-                  >
+                  >                
                     {link.label}
                   </a>
                 </li>
