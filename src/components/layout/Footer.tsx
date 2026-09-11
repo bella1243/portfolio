@@ -18,7 +18,9 @@ export default function Footer() {
               {profile.name}
             </h3>
             <p className="text-gray-400 text-sm leading-relaxed italic">
-              "Building technology that creates real-world impact."
+              "Building technology that creates real world impact."
+              
+               
             </p>
             <div className="flex items-center gap-2 mt-4 text-gray-500 text-sm">
               <MapPin className="w-4 h-4 text-amber-400" />

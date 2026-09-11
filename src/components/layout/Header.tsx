@@ -85,6 +85,7 @@ export default function Header({ activeSection, theme, onToggleTheme }: HeaderPr
             className="lg:hidden mt-2 max-w-7xl mx-auto glass rounded-2xl p-3 sm:p-4 max-h-[70vh] overflow-y-auto"
           >
             <ul className="flex flex-col gap-1">
+              
               {navLinks.map((link) => (
                 <li key={link.href}>
                   <a

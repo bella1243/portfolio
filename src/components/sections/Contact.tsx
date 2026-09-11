@@ -8,7 +8,7 @@ const emptyForm = {
   name: '',
   email: '',
   subject: '',
-  message: '',
+  message: '', 
 }
 
 export default function Contact() {
@@ -47,11 +47,13 @@ export default function Contact() {
         <SectionHeading
           title="Get In Touch"
           subtitle="Have a project in mind or want to connect? I'd love to hear from you"
+          
           icon={Mail}
           animated={false}
         />
 
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
+
           <div className="space-y-4 sm:space-y-6 min-w-0">
             {contactInfo.map((info) => (
               <div key={info.label} className="glass-card flex items-center gap-3 sm:gap-4 min-w-0">
