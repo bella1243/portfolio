@@ -36,16 +36,15 @@ export interface Project {
 }
 
 const imageModules = import.meta.glob('../../files/*.{png,jpg,jpeg,webp,PNG,JPG,JPEG,WEBP}', {
-  eager: true,
+  eager: false,
   import: 'default',
-}) as Record<string, string>
+}) as Record<string, () => Promise<string>>
 
 function normalizeStem(value: string): string {
   return value.replace(/\.[^.]+$/, '').trim().toLowerCase()
 }
 
-
-export function resolveProjectImages(project: Project): string[] {
+function matchProjectImageLoaders(project: Project): (() => Promise<string>)[] {
   if (project.hideImages) return []
 
   const titleStem = normalizeStem(project.title)
@@ -55,21 +54,21 @@ export function resolveProjectImages(project: Project): string[] {
     .map(normalizeStem)
     .filter(Boolean)
 
-  const matched: { order: number; url: string }[] = []
+  const matched: { order: number; path: string; load: () => Promise<string> }[] = []
 
-  for (const [path, url] of Object.entries(imageModules)) {
+  for (const [path, load] of Object.entries(imageModules)) {
     const file = path.split('/').pop() || ''
     const name = normalizeStem(file)
 
     if (explicit.includes(name)) {
-      matched.push({ order: explicit.indexOf(name), url })
+      matched.push({ order: explicit.indexOf(name), path, load })
       continue
     }
 
     const prefixes = [titleStem, titleSlug, titleUnderscore]
     for (const prefix of prefixes) {
       if (name === prefix) {
-        matched.push({ order: 0, url })
+        matched.push({ order: 0, path, load })
         break
       }
 
@@ -77,26 +76,29 @@ export function resolveProjectImages(project: Project): string[] {
         new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[-_\\s]?(\\d+)$`)
       )
       if (numbered) {
-        matched.push({ order: Number(numbered[1]), url })
+        matched.push({ order: Number(numbered[1]), path, load })
         break
       }
     }
   }
 
-  const unique = new Map<string, number>()
+  const unique = new Map<string, { order: number; load: () => Promise<string> }>()
   for (const item of matched) {
-    const prev = unique.get(item.url)
-    if (prev === undefined || item.order < prev) unique.set(item.url, item.order)
+    const prev = unique.get(item.path)
+    if (!prev || item.order < prev.order) {
+      unique.set(item.path, { order: item.order, load: item.load })
+    }
   }
 
-  return [...unique.entries()]
-    .sort((a, b) => a[1] - b[1])
-    .map(([url]) => url)
+  return [...unique.values()]
+    .sort((a, b) => a.order - b.order)
+    .map((entry) => entry.load)
 }
 
-/** @deprecated Prefer resolveProjectImages — kept for single-image callers */
-export function resolveProjectImage(project: Project): string | undefined {
-  return resolveProjectImages(project)[0]
+export async function resolveProjectImages(project: Project): Promise<string[]> {
+  const loaders = matchProjectImageLoaders(project)
+  if (loaders.length === 0) return []
+  return Promise.all(loaders.map((load) => load()))
 }
 
 export const projects: Project[] = [

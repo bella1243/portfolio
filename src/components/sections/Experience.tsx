@@ -13,7 +13,7 @@ export default function Experience() {
         />
 
         <div className="relative">
-          <div className="absolute left-4 md:left-1/2 md:-translate-x-px top-0 bottom-0 w-0.5 bg-gradient-to-b from-amber-500/50 via-amber-500/50 to-amber-500/50" />
+          <div className="absolute left-4 md:left-1/2 md:-translate-x-px top-0 bottom-0 w-0.5 bg-gradient-to-b from-transparent via-amber-500/45 to-transparent" />
 
           {experiences.map((exp, i) => (
             <div
@@ -24,7 +24,7 @@ export default function Experience() {
             >
               <div className="hidden md:block md:w-1/2" />
 
-              <div className="absolute left-4 md:left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-amber-500 border-4 border-[#0a0a0f] [.light_&]:border-slate-200 z-10 shadow-lg shadow-amber-500/50" />
+              <div className="absolute left-4 md:left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-amber-500 border-4 border-[#08080c] [.light_&]:border-[#ece8e2] z-10 shadow-lg shadow-amber-500/50" />
 
               <div className={`ml-12 md:ml-0 md:w-1/2 ${i % 2 === 0 ? 'md:pr-12' : 'md:pl-12'}`}>
                 <div className="glass-card">

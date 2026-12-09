@@ -55,20 +55,20 @@ export default function Hero() {
           >
             <div className="relative w-full max-w-[280px] xs:max-w-[320px] sm:max-w-[380px]">
               <div
-                className="absolute -inset-6 rounded-[2rem] opacity-40 blur-3xl pointer-events-none"
+                className="absolute -inset-6 rounded-[2rem] opacity-60 blur-3xl pointer-events-none"
                 style={{
                   background:
-                    'radial-gradient(circle at 50% 40%, rgba(166,122,82,0.12), transparent 65%)',
+                    'radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 65%)',
                 }}
                 aria-hidden
               />
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.03] shadow-2xl shadow-black/30">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] border border-white/15 [.light_&]:border-white/80 bg-white/[0.03] shadow-2xl shadow-black/30 [.light_&]:shadow-stone-900/15 ring-1 ring-inset ring-white/10">
                 <img
                   src={profile.profileImage}
                   alt={`${profile.name} — professional portrait`}
                   className="absolute inset-0 h-full w-full object-cover object-center"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0f]/55 via-transparent to-transparent pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#08080c]/55 [.light_&]:from-[#ece8e2]/30 via-transparent to-transparent pointer-events-none" />
               </div>
             </div>
           </motion.div>

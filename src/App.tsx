@@ -3,7 +3,6 @@ import AnimatedBackground from './components/ui/AnimatedBackground'
 import CustomCursor from './components/ui/CustomCursor'
 import ScrollProgress from './components/ui/ScrollProgress'
 import FloatingContact from './components/ui/FloatingContact'
-import LoadingScreen from './components/ui/LoadingScreen'
 import Header from './components/layout/Header'
 import Footer from './components/layout/Footer'
 import Hero from './components/sections/Hero'
@@ -24,7 +23,6 @@ function App() {
 
   return (
     <>
-      <LoadingScreen />
       <AnimatedBackground />
       <CustomCursor />
       <ScrollProgress />
@@ -43,7 +41,7 @@ function App() {
         id="main-content"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.5, delay: 1 }}
+        transition={{ duration: 0.35 }}
       >
         <Hero />
         <About />

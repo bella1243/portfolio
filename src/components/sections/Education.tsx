@@ -74,9 +74,11 @@ export default function Education() {
                 return (
                   <div
                     key={item.title}
-                    className="glass-card text-center"
+                    className="glass-card text-center flex flex-col items-center justify-center"
                   >
-                    <Icon className="w-8 h-8 text-amber-400 mx-auto mb-3" />
+                    <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mb-3">
+                      <Icon className="w-6 h-6 text-amber-400" />
+                    </div>
                     <h4 className="font-medium text-sm text-gray-300 leading-snug">
                       {item.title}
                     </h4>

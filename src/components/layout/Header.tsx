@@ -86,17 +86,25 @@ export default function Header({ activeSection, theme, onToggleTheme }: HeaderPr
           >
             <ul className="flex flex-col gap-1">
               
-              {navLinks.map((link) => (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    onClick={handleNavClick}
-                    className="block px-4 py-3 rounded-lg text-gray-300 hover:bg-white/5 hover:text-amber-400 transition-colors"
-                  >                
-                    {link.label}
-                  </a>
-                </li>
-              ))}
+              {navLinks.map((link) => {
+                const id = link.href.replace('#', '')
+                const isActive = activeSection === id
+                return (
+                  <li key={link.href}>
+                    <a
+                      href={link.href}
+                      onClick={handleNavClick}
+                      className={`block px-4 py-3 rounded-lg transition-colors ${
+                        isActive
+                          ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20 font-medium'
+                          : 'text-gray-300 hover:bg-white/5 hover:text-amber-400'
+                      }`}
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                )
+              })}
             </ul>
           </motion.div>
         )}

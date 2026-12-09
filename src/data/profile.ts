@@ -23,7 +23,7 @@ export const profile = {
   phone: '+251966871742',
   linkedin: 'https://www.linkedin.com/in/abel-bekana-b42100285/',
   github: 'https://github.com',
-  location: 'Anywhere you are',
+  location: 'Addis Ababa, Ethiopia · Open to Remote',
   footerLocation: 'Addis Ababa, Ethiopia',
   resumeUrl: resumePdf,
 }

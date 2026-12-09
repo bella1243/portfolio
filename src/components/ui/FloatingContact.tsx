@@ -6,12 +6,6 @@ import { profile } from '../../data/profile'
 const buttonClass =
   'inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full glass border border-amber-500/30 text-sm font-medium text-gray-100 transition-colors'
 
-const softGlow = [
-  '0 10px 25px rgba(166, 122, 82, 0.06)',
-  '0 14px 32px rgba(166, 122, 82, 0.1)',
-  '0 10px 25px rgba(166, 122, 82, 0.06)',
-]
-
 export default function FloatingContact() {
   const [visible, setVisible] = useState(false)
 
@@ -37,51 +31,20 @@ export default function FloatingContact() {
             <motion.a
               href={`mailto:${profile.email}`}
               className={buttonClass}
-              animate={{
-                y: [0, -6, 0],
-                scale: [1, 1.04, 1],
-                boxShadow: softGlow,
-              }}
-              transition={{
-                duration: 1.6,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }}
-              whileHover={{ scale: 1.08 }}
-              whileTap={{ scale: 0.96 }}
+              whileHover={{ y: -2, scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
             >
-              <motion.span
-                animate={{ rotate: [0, -12, 12, 0] }}
-                transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-              >
-                <Mail className="w-4 h-4 text-amber-400" aria-hidden />
-              </motion.span>
+              <Mail className="w-4 h-4 text-amber-400" aria-hidden />
               Email me
             </motion.a>
 
             <motion.a
               href={`tel:${profile.phone}`}
               className={buttonClass}
-              animate={{
-                y: [0, -6, 0],
-                scale: [1, 1.04, 1],
-                boxShadow: softGlow,
-              }}
-              transition={{
-                duration: 1.6,
-                repeat: Infinity,
-                ease: 'easeInOut',
-                delay: 0.35,
-              }}
-              whileHover={{ scale: 1.08 }}
-              whileTap={{ scale: 0.96 }}
+              whileHover={{ y: -2, scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
             >
-              <motion.span
-                animate={{ rotate: [0, 12, -12, 0] }}
-                transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut', delay: 0.35 }}
-              >
-                <Phone className="w-4 h-4 text-amber-400" aria-hidden />
-              </motion.span>
+              <Phone className="w-4 h-4 text-amber-400" aria-hidden />
               Call me
             </motion.a>
           </div>

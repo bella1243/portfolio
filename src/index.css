@@ -100,6 +100,7 @@
   }
 
   .glass-card:hover {
+    transform: translateY(-2px);
     background: linear-gradient(
       145deg,
       rgba(255, 255, 255, 0.14) 0%,
@@ -216,8 +217,14 @@
   }
 
   .project-flip {
-    @apply relative w-full;
+    @apply relative w-full rounded-3xl focus:outline-none;
     perspective: 1200px;
+  }
+
+  .project-flip:focus-visible .project-face {
+    box-shadow:
+      0 0 0 2px var(--accent),
+      0 18px 40px rgba(0, 0, 0, 0.35);
   }
 
   .project-flip-inner {

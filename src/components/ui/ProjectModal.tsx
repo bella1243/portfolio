@@ -127,8 +127,22 @@ interface ProjectModalProps {
 export default function ProjectModal({ project, Icon, onClose }: ProjectModalProps) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
   const [demoMenuOpen, setDemoMenuOpen] = useState(false)
+  const [images, setImages] = useState<string[]>([])
   const demoMenuRef = useRef<HTMLDivElement>(null)
-  const images = project ? resolveProjectImages(project) : []
+
+  useEffect(() => {
+    let cancelled = false
+    if (!project) {
+      setImages([])
+      return
+    }
+    resolveProjectImages(project).then((urls) => {
+      if (!cancelled) setImages(urls)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [project])
 
   const goLightboxNext = useCallback(() => {
     setLightboxIndex((i) => ((i ?? 0) + 1) % images.length)
