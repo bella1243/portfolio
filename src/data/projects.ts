@@ -35,10 +35,13 @@ export interface Project {
   githubUrl?: string
 }
 
-const imageModules = import.meta.glob('../../files/*.{png,jpg,jpeg,webp,PNG,JPG,JPEG,WEBP}', {
-  eager: false,
-  import: 'default',
-}) as Record<string, () => Promise<string>>
+const imageModules = import.meta.glob(
+  ['../../files/*.{png,jpg,jpeg,webp,PNG,JPG,JPEG,WEBP}', '!../../files/profile-*'],
+  {
+    eager: false,
+    import: 'default',
+  }
+) as Record<string, () => Promise<string>>
 
 function normalizeStem(value: string): string {
   return value.replace(/\.[^.]+$/, '').trim().toLowerCase()
@@ -93,6 +96,12 @@ function matchProjectImageLoaders(project: Project): (() => Promise<string>)[] {
   return [...unique.values()]
     .sort((a, b) => a.order - b.order)
     .map((entry) => entry.load)
+}
+
+/** Just the first photo, for the project card cover. */
+export async function resolveProjectCover(project: Project): Promise<string | null> {
+  const [first] = matchProjectImageLoaders(project)
+  return first ? first() : null
 }
 
 export async function resolveProjectImages(project: Project): Promise<string[]> {

@@ -3,6 +3,12 @@ export interface EducationItem {
   institution?: string
   type: 'education' | 'certification'
   icon: string
+  /** Certifications: who issued it, e.g. 'Siemens'. Shown under the title when set. */
+  issuer?: string
+  /** Year completed, e.g. '2024'. */
+  year?: string
+  /** Link to the certificate or a verification page. Adds a "Verify" link when set. */
+  credentialUrl?: string
 }
 
 export const educationItems: EducationItem[] = [

@@ -1,24 +1,10 @@
-import {
-  GraduationCap,
-  Factory,
-  Settings,
-  Award,
-  Zap,
-  Gauge,
-  BookOpen,
-} from 'lucide-react'
+import { GraduationCap, Factory, Settings, Award, Zap, Gauge, ExternalLink } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import SectionHeading from '../ui/SectionHeading'
+import TiltCard from '../ui/TiltCard'
 import { educationItems } from '../../data/education'
 
-const iconMap: Record<string, LucideIcon> = {
-  GraduationCap,
-  Factory,
-  Settings,
-  Award,
-  Zap,
-  Gauge,
-}
+const iconMap: Record<string, LucideIcon> = { GraduationCap, Factory, Settings, Award, Zap, Gauge }
 
 export default function Education() {
   const education = educationItems.filter((item) => item.type === 'education')
@@ -26,66 +12,68 @@ export default function Education() {
 
   return (
     <section id="education" className="section-padding relative" aria-label="Education and certifications">
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-6xl mx-auto">
         <SectionHeading
-          title="Education & Certifications"
-          subtitle="Academic background and professional qualifications"
-          icon={BookOpen}
-          animated={false}
+          index="05"
+          label="Education"
+          title="Education & certifications"
+          subtitle="Academic background and professional qualifications."
         />
 
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
+        <div className="grid lg:grid-cols-2 gap-10 lg:gap-12">
           <div>
-            <h3 className="font-display text-2xl font-semibold mb-6 flex items-center gap-2">
-              <GraduationCap className="w-6 h-6 text-amber-400" />
-              Education
-            </h3>
-            <div className="space-y-4">
+            <h3 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-gray-500 mb-5">Degrees</h3>
+            <ul className="space-y-4">
               {education.map((item) => {
                 const Icon = iconMap[item.icon] || GraduationCap
                 return (
-                  <div
-                    key={item.title}
-                    className="glass-card flex items-start gap-4"
-                  >
-                    <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
+                  <li key={item.title} className="glass-card flex items-start gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-500/10 border border-amber-500/20">
                       <Icon className="w-6 h-6 text-amber-400" />
                     </div>
-                    <div>
-                      <h4 className="font-semibold text-gray-200">{item.title}</h4>
-                      {item.institution && (
-                        <p className="text-sm text-gray-500 mt-1">{item.institution}</p>
-                      )}
+                    <div className="min-w-0">
+                      <h4 className="font-display text-lg font-semibold text-gray-100">{item.title.trim()}</h4>
+                      {item.institution && <p className="text-sm text-gray-400 mt-1">{item.institution}</p>}
+                      {item.year && <p className="text-xs text-gray-500 mt-1 tabular-nums">{item.year}</p>}
                     </div>
-                  </div>
+                  </li>
                 )
               })}
-            </div>
+            </ul>
           </div>
 
           <div>
-            <h3 className="font-display text-2xl font-semibold mb-6 flex items-center gap-2">
-              <Award className="w-6 h-6 text-amber-400" />
-              Certifications
-            </h3>
-            <div className="grid grid-cols-1 xs:grid-cols-2 gap-4">
+            <h3 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-gray-500 mb-5">Certifications</h3>
+            <ul className="grid grid-cols-1 xs:grid-cols-2 gap-4">
               {certifications.map((item) => {
                 const Icon = iconMap[item.icon] || Award
+                const meta = [item.issuer, item.year].filter(Boolean).join(' · ')
                 return (
-                  <div
-                    key={item.title}
-                    className="glass-card text-center flex flex-col items-center justify-center"
-                  >
-                    <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mb-3">
-                      <Icon className="w-6 h-6 text-amber-400" />
-                    </div>
-                    <h4 className="font-medium text-sm text-gray-300 leading-snug">
-                      {item.title}
-                    </h4>
-                  </div>
+                  <li key={item.title}>
+                    <TiltCard className="glass rounded-2xl p-5" max={8}>
+                      <div className="tilt-pop flex h-full flex-col">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/10 border border-amber-500/20 mb-4">
+                          <Icon className="w-5 h-5 text-amber-400" />
+                        </div>
+                        <h4 className="font-medium text-gray-100 leading-snug">{item.title}</h4>
+                        {meta && <p className="text-xs text-gray-500 mt-1">{meta}</p>}
+                        {item.credentialUrl && (
+                          <a
+                            href={item.credentialUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-amber-400 hover:underline"
+                          >
+                            Verify credential
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                      </div>
+                    </TiltCard>
+                  </li>
                 )
               })}
-            </div>
+            </ul>
           </div>
         </div>
       </div>

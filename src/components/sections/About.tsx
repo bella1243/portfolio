@@ -1,7 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useInView } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
-import { profile, stats } from '../../data/profile'
+import { profile } from '../../data/profile'
+import { experiences } from '../../data/experience'
+import SectionHeading from '../ui/SectionHeading'
+import { Shape3D } from '../three/Lazy3D'
+import ChessKnightIcon from '../ui/ChessKnightIcon'
+
+const stats = [
+  { label: 'Shipped projects', value: 9, suffix: '+' },
+  { label: 'Industry roles', value: experiences.length, suffix: '' },
+  { label: 'Certifications', value: 6, suffix: '+' },
+]
 
 function AnimatedCounter({ value, suffix }: { value: number; suffix: string }) {
   const ref = useRef<HTMLSpanElement>(null)
@@ -10,17 +20,20 @@ function AnimatedCounter({ value, suffix }: { value: number; suffix: string }) {
 
   useEffect(() => {
     if (!isInView) return
-    const duration = 1800
-    const startTime = performance.now()
-
-    const animate = (currentTime: number) => {
-      const progress = Math.min((currentTime - startTime) / duration, 1)
-      const eased = 1 - Math.pow(1 - progress, 3)
-      setCount(Math.floor(eased * value))
-      if (progress < 1) requestAnimationFrame(animate)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setCount(value)
+      return
     }
-
-    requestAnimationFrame(animate)
+    const duration = 1200
+    const startTime = performance.now()
+    let id = 0
+    const tick = (now: number) => {
+      const progress = Math.min((now - startTime) / duration, 1)
+      setCount(Math.round((1 - Math.pow(1 - progress, 3)) * value))
+      if (progress < 1) id = requestAnimationFrame(tick)
+    }
+    id = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(id)
   }, [isInView, value])
 
   return (
@@ -31,129 +44,99 @@ function AnimatedCounter({ value, suffix }: { value: number; suffix: string }) {
   )
 }
 
-export default function About() {
+export default function About({ theme }: { theme: 'dark' | 'light' }) {
   return (
     <section id="about" className="section-padding relative" aria-label="About me">
       <div className="max-w-6xl mx-auto min-w-0">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.5 }}
-          className="mb-10 sm:mb-14 md:mb-20"
-        >
-          <h2 className="font-display text-4xl sm:text-5xl lg:text-7xl font-bold tracking-tight leading-[1.02] mb-6 sm:mb-8 lg:mb-10">
-            <span className="gradient-text">About Me</span>
-          </h2>
-          <p className="font-display text-xl sm:text-2xl lg:text-4xl font-semibold tracking-tight leading-snug text-gray-100 max-w-3xl">
-            Engineer focused on{' '}
-            <span className="text-amber-400">intelligent systems</span>
-          </p>
-        </motion.div>
+        <SectionHeading
+          index="01"
+          label="About"
+          title={
+            <>
+              Where hardware meets <span className="gradient-text">intelligent software</span>
+            </>
+          }
+        />
 
-        {/* Bio + goals */}
-        <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 mb-16 md:mb-24">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.45 }}
-          >
-            <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-gray-500 mb-4">
-              Biography
-            </p>
-            <p className="text-gray-300 text-lg sm:text-xl leading-relaxed font-display">
-              {profile.bio}
-            </p>
-          </motion.div>
+        <div className="grid lg:grid-cols-[1fr_320px] gap-10 lg:gap-14 items-center mb-14 md:mb-20">
+          <div className="grid sm:grid-cols-2 gap-8 sm:gap-10">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: 0.45 }}
+            >
+              <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-gray-500 mb-4">Biography</p>
+              <p className="text-gray-200 text-lg sm:text-xl leading-relaxed font-display">{profile.bio}</p>
+            </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.45, delay: 0.08 }}
-            className="relative"
-          >
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: 0.45, delay: 0.08 }}
+              className="sm:border-l sm:border-white/10 sm:pl-10"
+            >
+              <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-gray-500 mb-4">Direction</p>
+              <p className="text-gray-400 text-base sm:text-lg leading-relaxed">{profile.careerGoals}</p>
+            </motion.div>
+          </div>
+
+          {/* 3D accent */}
+          <div className="relative mx-auto h-56 w-56 sm:h-72 sm:w-72 lg:h-80 lg:w-80 hidden sm:block" aria-hidden>
             <div
-              className="absolute -left-4 top-0 bottom-0 w-px bg-gradient-to-b from-amber-500/50 via-amber-500/15 to-transparent hidden lg:block"
-              aria-hidden
+              className="absolute inset-8 rounded-full blur-3xl opacity-60"
+              style={{ background: 'radial-gradient(circle, color-mix(in srgb, var(--accent) 35%, transparent), transparent 70%)' }}
             />
-            <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-gray-500 mb-4 lg:pl-6">
-              Direction
-            </p>
-            <p className="text-gray-400 text-base sm:text-lg leading-relaxed lg:pl-6">
-              {profile.careerGoals}
-            </p>
-          </motion.div>
+            <Shape3D variant="crystal" theme={theme} />
+          </div>
         </div>
 
-        {/* Stats strip */}
-        <motion.div
+        {/* Stats */}
+        <motion.dl
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.45 }}
-          className="mb-12 sm:mb-16 md:mb-24 rounded-2xl sm:rounded-3xl border border-white/10 bg-white/[0.03] px-5 py-6 sm:px-10 sm:py-10"
+          className="mb-14 sm:mb-20 grid grid-cols-3 rounded-3xl glass overflow-hidden"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-4">
-            {stats.map((stat, i) => (
-              <div
-                key={stat.label}
-                className={`text-center sm:text-left ${
-                  i > 0 ? 'sm:border-l sm:border-white/10 sm:pl-8 pt-6 sm:pt-0 border-t sm:border-t-0 border-white/10' : ''
-                }`}
-              >
-                <div className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold gradient-text mb-2 tabular-nums">
-                  <AnimatedCounter value={stat.value} suffix={stat.suffix} />
-                </div>
-                <p className="text-sm text-gray-500 tracking-wide">{stat.label}</p>
-              </div>
-            ))}
-          </div>
-        </motion.div>
+          {stats.map((stat, i) => (
+            <div
+              key={stat.label}
+              className={`flex flex-col-reverse px-4 py-6 sm:px-10 sm:py-9 ${i > 0 ? 'border-l border-white/10' : ''}`}
+            >
+              <dt className="mt-3 text-xs sm:text-sm text-gray-400 tracking-wide">{stat.label}</dt>
+              <dd className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold gradient-text tabular-nums leading-none">
+                <AnimatedCounter value={stat.value} suffix={stat.suffix} />
+              </dd>
+            </div>
+          ))}
+        </motion.dl>
 
         {/* Interests */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.45 }}
-        >
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-7">
-            <div>
-              <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-amber-400 mb-2">
-                Focus areas
-              </p>
-              <h3 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">
-                What I care about
-              </h3>
-            </div>
-            <a
-              href="#projects"
-              className="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-amber-400 transition-colors"
-            >
-              See the work
-              <ArrowUpRight className="w-4 h-4" />
-            </a>
-          </div>
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <h3 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-gray-100">
+            What I care about
+          </h3>
+          <a
+            href="#projects"
+            className="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-amber-400 transition-colors"
+          >
+            See the work
+            <ArrowUpRight className="w-4 h-4" />
+          </a>
+        </div>
 
-          <ul className="flex flex-wrap gap-2.5">
-            {profile.interests.map((interest, i) => (
-              <motion.li
-                key={interest}
-                initial={{ opacity: 0, y: 10 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.04, duration: 0.3 }}
-              >
-                <span className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-gray-300 transition-colors hover:border-amber-500/35 hover:text-amber-300 hover:bg-amber-500/5">
-                  {interest}
-                </span>
-              </motion.li>
-            ))}
-          </ul>
-        </motion.div>
+        <ul className="flex flex-wrap gap-2.5">
+          {profile.interests.map((interest) => (
+            <li key={interest}>
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-gray-300 transition-colors hover:border-amber-500/35 hover:text-amber-300 hover:bg-amber-500/5">
+                {interest.toLowerCase() === 'chess' && <ChessKnightIcon className="h-4 w-4 text-amber-400" />}
+                {interest}
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )

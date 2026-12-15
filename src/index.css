@@ -69,8 +69,8 @@
       rgba(255, 255, 255, 0.04) 45%,
       rgba(255, 255, 255, 0.02) 100%
     );
-    backdrop-filter: blur(28px) saturate(165%);
-    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
     border: 1px solid var(--glass-edge);
     box-shadow:
       inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
@@ -85,8 +85,8 @@
       rgba(255, 255, 255, 0.42) 50%,
       rgba(255, 255, 255, 0.28) 100%
     );
-    backdrop-filter: blur(32px) saturate(180%);
-    -webkit-backdrop-filter: blur(32px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
     border: 1px solid rgba(255, 255, 255, 0.72);
     box-shadow:
       inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
@@ -216,124 +216,156 @@
     );
   }
 
-  .project-flip {
-    @apply relative w-full rounded-3xl focus:outline-none;
-    perspective: 1200px;
+  /* Faint engineering grid, masked so it fades toward the edges */
+  .bg-grid {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black 20%, transparent 75%);
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black 20%, transparent 75%);
   }
 
-  .project-flip:focus-visible .project-face {
-    box-shadow:
-      0 0 0 2px var(--accent),
-      0 18px 40px rgba(0, 0, 0, 0.35);
+  html.light .bg-grid {
+    background-image:
+      linear-gradient(rgba(28, 25, 23, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(28, 25, 23, 0.05) 1px, transparent 1px);
   }
 
-  .project-flip-inner {
-    @apply relative h-full w-full;
+  /* Hero cut-out (the bottom fade is baked into the image's alpha: a CSS mask on a
+     3D-transformed image makes Chrome paint a visible box around it) */
+  .hero-portrait {
+    filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.45));
+    will-change: transform;
+  }
+
+  html.light .hero-portrait {
+    filter: drop-shadow(0 24px 40px rgba(28, 25, 23, 0.18));
+  }
+
+  /* Section eyebrow: "01 —— About" */
+  .eyebrow {
+    @apply inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em];
+    color: var(--accent);
+  }
+
+  html.light .eyebrow {
+    color: var(--accent-deep);
+  }
+
+  /* 3D tilt card (see TiltCard.tsx) */
+  .tilt-root {
+    perspective: 1000px;
+    height: 100%;
+  }
+
+  .tilt-card {
+    --rx: 0deg;
+    --ry: 0deg;
+    --mx: 50%;
+    --my: 50%;
+    position: relative;
+    height: 100%;
     transform-style: preserve-3d;
-    transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+    transform: rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
   }
 
-  .project-flip:hover .project-flip-inner,
-  .project-flip.is-flipped .project-flip-inner,
-  .project-flip:focus-within .project-flip-inner {
-    transform: rotateY(180deg);
+  .tilt-root:hover .tilt-card {
+    transition-duration: 0.12s;
   }
 
-  .project-face {
-    @apply absolute inset-0 overflow-hidden rounded-3xl;
-    background: linear-gradient(
-      160deg,
-      rgba(255, 255, 255, 0.08),
-      rgba(18, 18, 26, 0.92)
+  .tilt-shine {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background: radial-gradient(
+      420px circle at var(--mx) var(--my),
+      rgba(255, 255, 255, 0.12),
+      transparent 45%
     );
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .tilt-root:hover .tilt-shine {
+    opacity: 1;
+  }
+
+  html.light .tilt-shine {
+    background: radial-gradient(
+      420px circle at var(--mx) var(--my),
+      rgba(255, 255, 255, 0.6),
+      transparent 45%
+    );
+  }
+
+  /* Lift inner layers off the card plane for real depth while tilting */
+  .tilt-pop {
+    transform: translateZ(28px);
+  }
+
+  @media (hover: none), (prefers-reduced-motion: reduce) {
+    .tilt-card {
+      transform: none !important;
+    }
+    .tilt-pop {
+      transform: none;
+    }
+  }
+
+  /* Project card */
+  .project-tile {
+    @apply relative flex h-full w-full flex-col overflow-hidden rounded-3xl text-left;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(18, 18, 26, 0.9));
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 18px 40px rgba(0, 0, 0, 0.3);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .project-tile:hover,
+  .project-tile:focus-visible {
+    border-color: color-mix(in srgb, var(--project-accent) 45%, rgba(255, 255, 255, 0.15));
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.18),
-      0 18px 40px rgba(0, 0, 0, 0.35);
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
+      0 28px 60px rgba(0, 0, 0, 0.4),
+      0 0 0 1px color-mix(in srgb, var(--project-accent) 20%, transparent);
   }
 
-  html.light .project-face {
-    background: linear-gradient(
-      160deg,
-      rgba(255, 255, 255, 0.88),
-      rgba(255, 255, 255, 0.55)
-    );
-    border: 1px solid rgba(255, 255, 255, 0.8);
+  .project-tile:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  html.light .project-tile {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.6));
+    border: 1px solid rgba(255, 255, 255, 0.85);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 1),
       0 18px 40px rgba(28, 25, 23, 0.08);
   }
 
-  .project-face-front {
-    @apply flex items-center justify-center;
+  html.light .project-tile:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      0 28px 60px rgba(28, 25, 23, 0.14),
+      0 0 0 1px color-mix(in srgb, var(--project-accent) 30%, transparent);
   }
 
-  .project-face-back {
-    transform: rotateY(180deg);
+  .project-cover {
+    background:
+      radial-gradient(circle at 75% 25%, color-mix(in srgb, var(--project-accent) 45%, transparent), transparent 60%),
+      linear-gradient(150deg, color-mix(in srgb, var(--project-accent) 22%, #12121a), #0b0b12);
   }
 
-  .project-blob {
-    @apply absolute -bottom-10 -right-10 h-40 w-40 rounded-full;
-    background-color: color-mix(in srgb, var(--project-accent) 40%, #0a0a12 60%);
-    opacity: 0.75;
-    filter: blur(8px);
-  }
-
-  html.light .project-blob {
-    background-color: var(--project-accent);
-    opacity: 0.45;
-  }
-
-  .project-accent-chip {
-    background-color: color-mix(in srgb, var(--project-accent) 28%, #11111a 72%);
-  }
-
-  html.light .project-accent-chip {
-    background-color: color-mix(in srgb, var(--project-accent) 32%, white 68%);
-  }
-
-  .project-accent-btn {
-    background-color: color-mix(in srgb, var(--project-accent) 48%, #0a0a12 52%);
-  }
-
-  html.light .project-accent-btn {
-    background-color: var(--project-accent);
-  }
-
-  .project-card-title {
-    @apply text-gray-100;
-  }
-
-  html.light .project-card-title {
-    @apply text-stone-800;
-  }
-
-  .project-card-desc {
-    @apply text-gray-400;
-  }
-
-  html.light .project-card-desc {
-    @apply text-stone-600;
-  }
-
-  .project-card-icon {
-    @apply text-gray-100;
-  }
-
-  html.light .project-card-icon {
-    @apply text-stone-800;
-  }
-
-  .project-card-arrow-icon {
-    @apply text-gray-100;
-  }
-
-  html.light .project-card-arrow-icon {
-    @apply text-stone-900;
+  html.light .project-cover {
+    background:
+      radial-gradient(circle at 75% 25%, color-mix(in srgb, var(--project-accent) 55%, transparent), transparent 60%),
+      linear-gradient(150deg, color-mix(in srgb, var(--project-accent) 25%, white), #f3efe8);
   }
 }
 

@@ -5,6 +5,7 @@ import {
   X,
   ArrowLeft,
   ExternalLink,
+  Github,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -130,6 +131,49 @@ export default function ProjectModal({ project, Icon, onClose }: ProjectModalPro
   const [images, setImages] = useState<string[]>([])
   const [imagesLoading, setImagesLoading] = useState(false)
   const demoMenuRef = useRef<HTMLDivElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const lightboxRef = useRef<HTMLDivElement>(null)
+  const closeBtnRef = useRef<HTMLButtonElement>(null)
+  const returnFocusRef = useRef<HTMLElement | null>(null)
+
+  // Move focus into the dialog on open, and give it back to the card on close.
+  useEffect(() => {
+    if (!project) return
+    returnFocusRef.current = document.activeElement as HTMLElement | null
+    const id = requestAnimationFrame(() => closeBtnRef.current?.focus({ preventScroll: true }))
+    return () => {
+      cancelAnimationFrame(id)
+      returnFocusRef.current?.focus({ preventScroll: true })
+    }
+  }, [project])
+
+  // Keep Tab / Shift+Tab inside whichever layer is on top (lightbox or dialog).
+  useEffect(() => {
+    if (!project) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return
+      const root = lightboxIndex !== null ? lightboxRef.current : dialogRef.current
+      if (!root) return
+      const items = Array.from(
+        root.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null)
+      if (items.length === 0) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      const current = document.activeElement as HTMLElement | null
+      if (e.shiftKey && (current === first || !root.contains(current))) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && (current === last || !root.contains(current))) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [project, lightboxIndex])
 
   useEffect(() => {
     let cancelled = false
@@ -245,6 +289,7 @@ export default function ProjectModal({ project, Icon, onClose }: ProjectModalPro
           />
 
           <div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="project-modal-title"
@@ -252,15 +297,23 @@ export default function ProjectModal({ project, Icon, onClose }: ProjectModalPro
             style={{ ['--project-accent' as string]: project.accent }}
           >
             <header className="sticky top-0 z-50 px-4 sm:px-8 lg:px-12 py-4 project-detail-topbar liquid-glass-topbar">
-              <div className="max-w-6xl mx-auto">
+              <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={onClose}
                   className="liquid-glass-btn inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-sm text-gray-200"
-                  aria-label="Back to projects"
                 >
                   <ArrowLeft className="w-4 h-4" />
-                  <span className="hidden sm:inline">Back</span>
+                  Back to projects
+                </button>
+                <button
+                  ref={closeBtnRef}
+                  type="button"
+                  onClick={onClose}
+                  className="liquid-glass-btn inline-flex h-10 w-10 items-center justify-center rounded-full text-gray-200"
+                  aria-label="Close project details"
+                >
+                  <X className="w-5 h-5" />
                 </button>
               </div>
             </header>
@@ -282,12 +335,36 @@ export default function ProjectModal({ project, Icon, onClose }: ProjectModalPro
                     >
                       {project.title}
                     </h1>
-                    <p
-                      className={`text-gray-400 text-base sm:text-lg leading-relaxed max-w-md ${!project.hideLiveDemo ? 'mb-9' : ''
-                        }`}
-                    >
+                    <p className="text-gray-400 text-base sm:text-lg leading-relaxed max-w-md mb-7">
                       {project.tagline}
                     </p>
+
+                    <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 mb-6 max-w-md">
+                      {[
+                        { k: 'Role', v: project.role },
+                        { k: 'Year', v: project.duration },
+                        { k: 'Status', v: project.status },
+                      ].map(({ k, v }) => (
+                        <div key={k} className="bg-[#0d0d14] [.light_&]:bg-white/80 px-4 py-3 flex flex-col-reverse">
+                          <dd className="text-sm font-medium text-gray-200 leading-snug">{v}</dd>
+                          <dt className="text-[11px] uppercase tracking-[0.16em] text-gray-500 mb-1">{k}</dt>
+                        </div>
+                      ))}
+                    </dl>
+
+                    <ul className="flex flex-wrap gap-2 mb-9 max-w-md" aria-label="Tech stack">
+                      {project.technologies.map((t) => (
+                        <li
+                          key={t}
+                          className="liquid-glass-chip rounded-full px-3 py-1 text-xs font-medium text-gray-200"
+                          style={{ ['--chip-accent' as string]: project.accent }}
+                        >
+                          {t}
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="flex flex-wrap items-center gap-3">
                     {!project.hideLiveDemo &&
                       (project.liveDemoOptions?.length ? (
                         <div ref={demoMenuRef} className="relative inline-block">
@@ -346,12 +423,19 @@ export default function ProjectModal({ project, Icon, onClose }: ProjectModalPro
                           Live Demo
                           <ExternalLink className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                         </a>
-                      ) : (
-                        <span className="inline-flex items-center gap-2.5 rounded-full bg-white/15 text-gray-400 px-6 py-3 text-sm font-semibold">
-                          Live Demo
-                          <ExternalLink className="w-4 h-4" />
-                        </span>
-                      ))}
+                      ) : null)}
+                    {project.githubUrl && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="liquid-glass-btn inline-flex items-center gap-2.5 rounded-full px-6 py-3 text-sm font-semibold text-gray-100"
+                      >
+                        <Github className="w-4 h-4" />
+                        Source code
+                      </a>
+                    )}
+                    </div>
                   </div>
 
                   {!project.hideImages && (
@@ -438,6 +522,10 @@ export default function ProjectModal({ project, Icon, onClose }: ProjectModalPro
           <AnimatePresence>
             {lightboxIndex !== null && images[lightboxIndex] && (
               <motion.div
+                ref={lightboxRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={`${project.title} photo viewer`}
                 key="project-lightbox"
                 className="fixed inset-0 z-[120] flex items-center justify-center p-4 sm:p-8"
                 initial={{ opacity: 0 }}

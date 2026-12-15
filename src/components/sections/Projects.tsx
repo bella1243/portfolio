@@ -68,37 +68,36 @@ export default function Projects() {
 
   return (
     <section id="projects" className="section-padding relative" aria-label="Projects">
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-6xl mx-auto">
         <SectionHeading
-          title="Projects"
-          subtitle="Selected work across IoT, hardware communication, networking, and web applications"
-          icon={FolderKanban}
+          index="04"
+          label="Projects"
+          title="Selected work"
+          subtitle="IoT, hardware communication, networking and web applications. Open any project for the full case study."
         />
 
-        <div
-          className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-8 sm:mb-10"
-          role="tablist"
-          aria-label="Filter projects by category"
-        >
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              role="tab"
-              aria-selected={activeCategory === cat.id}
-              onClick={() => setActiveCategory(cat.id)}
-              className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-                activeCategory === cat.id
-                  ? 'bg-gradient-to-r from-amber-500/20 to-amber-500/20 border border-amber-500/40 text-amber-400'
-                  : 'glass text-gray-400 hover:text-gray-200'
-              }`}
-            >
-              {cat.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap gap-2 mb-8 sm:mb-10" role="group" aria-label="Filter projects by category">
+          {categories.map((cat) => {
+            const on = activeCategory === cat.id
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setActiveCategory(cat.id)}
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-colors border ${
+                  on
+                    ? 'bg-amber-500/10 border-amber-500/40 text-amber-400'
+                    : 'border-white/10 bg-white/[0.03] text-gray-400 hover:text-gray-200 hover:border-white/20'
+                }`}
+              >
+                {cat.label}
+              </button>
+            )
+          })}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {visibleProjects.map((project, i) => {
             const Icon = iconMap[project.icon] || FolderKanban
             return (
@@ -107,7 +106,8 @@ export default function Projects() {
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-50px' }}
-                transition={{ duration: 0.4, delay: i * 0.05 }}
+                transition={{ duration: 0.4, delay: (i % 3) * 0.06 }}
+                className="h-full"
               >
                 <ProjectCard
                   project={project}

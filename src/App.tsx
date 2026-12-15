@@ -44,12 +44,12 @@ function App() {
         transition={{ duration: 0.35 }}
       >
         <Hero />
-        <About />
+        <About theme={theme} />
         <Skills />
         <Experience />
         <Projects />
         <Education />
-        <Contact />
+        <Contact theme={theme} />
       </motion.main>
 
       <Footer />

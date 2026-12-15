@@ -3,6 +3,7 @@ import { Mail, Linkedin, Github, MapPin, Send, CheckCircle, AlertCircle, Loader2
 import SectionHeading from '../ui/SectionHeading'
 import { profile } from '../../data/profile'
 import { submitContactForm } from '../../lib/contact'
+import { Shape3D } from '../three/Lazy3D'
 
 const emptyForm = {
   name: '',
@@ -11,7 +12,7 @@ const emptyForm = {
   message: '', 
 }
 
-export default function Contact() {
+export default function Contact({ theme }: { theme: 'dark' | 'light' }) {
   const [formData, setFormData] = useState(emptyForm)
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState('')
@@ -36,7 +37,7 @@ export default function Contact() {
       await submitContactForm(formData)
       setStatus('success')
       setFormData(emptyForm)
-      setTimeout(() => setStatus('idle'), 4000)
+      setTimeout(() => setStatus('idle'), 8000)
     } catch (error) {
       setStatus('error')
       setErrorMessage(
@@ -46,21 +47,29 @@ export default function Contact() {
   }
 
   const contactInfo = [
-    { icon: Mail, label: 'Email', value: profile.email, href: `mailto:${profile.email}` },
-    { icon: Linkedin, label: 'LinkedIn', value: 'Connect with me', href: profile.linkedin },
-    { icon: Github, label: 'GitHub', value: 'View my work', href: profile.github },
-    { icon: MapPin, label: 'Location', value: profile.location, href: undefined },
+    { icon: Mail, label: 'Email', value: profile.email, href: `mailto:${profile.email}`, external: false },
+    { icon: Linkedin, label: 'LinkedIn', value: 'Connect with me', href: profile.linkedin, external: true },
+    { icon: Github, label: 'GitHub', value: 'View my work', href: profile.github, external: true },
+    { icon: MapPin, label: 'Location', value: profile.location, href: undefined, external: false },
   ]
 
   return (
     <section id="contact" className="section-padding relative" aria-label="Contact">
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-6xl mx-auto">
         <SectionHeading
-          title="Get In Touch"
-          subtitle="Have a project in mind or want to connect? I'd love to hear from you"
-          
-          icon={Mail}
-          animated={false}
+          index="06"
+          label="Contact"
+          title={
+            <>
+              Let&apos;s build <span className="gradient-text">something</span> together
+            </>
+          }
+          subtitle="Have a project in mind or want to connect? I'd love to hear from you."
+          aside={
+            <div className="relative hidden md:block h-44 w-44 lg:h-52 lg:w-52" aria-hidden>
+              <Shape3D variant="knot" theme={theme} />
+            </div>
+          }
         />
 
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
@@ -76,8 +85,7 @@ export default function Contact() {
                   {info.href ? (
                     <a
                       href={info.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      {...(info.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                       className="text-gray-200 hover:text-amber-400 transition-colors font-medium break-all sm:break-normal"
                     >
                       {info.value}
@@ -175,12 +183,20 @@ export default function Contact() {
               />
             </div>
 
-            {status === 'error' && (
-              <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <p>{errorMessage}</p>
-              </div>
-            )}
+            <div aria-live="polite" role="status">
+              {status === 'error' && (
+                <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300 [.light_&]:text-red-800 [.light_&]:border-red-700/30">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <p>{errorMessage}</p>
+                </div>
+              )}
+              {status === 'success' && (
+                <div className="flex items-start gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300 [.light_&]:text-emerald-800 [.light_&]:border-emerald-700/30">
+                  <CheckCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <p>Thanks, your message is on its way. I&apos;ll get back to you soon.</p>
+                </div>
+              )}
+            </div>
 
             <button
               type="submit"

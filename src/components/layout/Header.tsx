@@ -30,11 +30,11 @@ export default function Header({ activeSection, theme, onToggleTheme }: HeaderPr
       >
         <a
           href="#home"
-          className="flex items-center gap-2 sm:gap-2.5 min-w-0 font-display font-bold text-lg sm:text-xl gradient-text shrink-0"
+          className="flex items-center gap-2 sm:gap-2.5 min-w-0 font-display font-bold text-lg sm:text-xl shrink-0"
           aria-label="Go to home"
         >
           <LogoMark className="h-8 w-8 sm:h-9 sm:w-9 shrink-0" />
-          <span className="truncate">{profile.name}</span>
+          <span className="truncate gradient-text">{profile.name}</span>
         </a>
 
         <ul className="hidden lg:flex items-center gap-0.5 xl:gap-1 min-w-0">

@@ -20,10 +20,7 @@ export default function ScrollProgress() {
         scaleX,
         background: 'linear-gradient(90deg, #8a6240, #a67a52, #b88960)',
       }}
-      role="progressbar"
-      aria-label="Page scroll progress"
-      aria-valuemin={0}
-      aria-valuemax={100}
+      aria-hidden
     />
   )
 }

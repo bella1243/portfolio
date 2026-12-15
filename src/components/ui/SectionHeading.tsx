@@ -1,47 +1,41 @@
+import type { ReactNode } from 'react'
 import { motion } from 'framer-motion'
-import type { LucideIcon } from 'lucide-react'
 
 interface SectionHeadingProps {
-  title: string
-  subtitle: string
-  icon?: LucideIcon
-  animated?: boolean
+  /** Two-digit section number, e.g. "01". */
+  index: string
+  /** Short label next to the number, e.g. "About". */
+  label: string
+  title: ReactNode
+  subtitle?: ReactNode
+  /** Optional element on the right of the heading (a link, a 3D accent…). */
+  aside?: ReactNode
 }
 
-export default function SectionHeading({
-  title,
-  subtitle,
-  icon: Icon,
-  animated = true,
-}: SectionHeadingProps) {
-  const Wrapper = animated ? motion.div : 'div'
-  const wrapperProps = animated
-    ? {
-        initial: { opacity: 0, y: 16 },
-        whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true, margin: '-80px' },
-        transition: { duration: 0.4 },
-      }
-    : {}
-
+/** The one heading style every section uses: eyebrow, large left-aligned title, subtitle. */
+export default function SectionHeading({ index, label, title, subtitle, aside }: SectionHeadingProps) {
   return (
-    <Wrapper {...wrapperProps} className="text-center mb-10 sm:mb-16">
-      {Icon && (
-        <div className="inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 mb-3 sm:mb-4">
-          <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-amber-400" />
-        </div>
-      )}
-      <h2 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-3 sm:mb-4 px-2">
-        <span className="gradient-text">{title}</span>
-      </h2>
-      {subtitle && (
-        <p className="text-gray-400 max-w-2xl mx-auto text-base sm:text-lg px-2">
-          {subtitle}
+    <motion.div
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-80px' }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      className="mb-10 sm:mb-14 flex flex-col md:flex-row md:items-end md:justify-between gap-6"
+    >
+      <div className="max-w-3xl min-w-0">
+        <p className="eyebrow">
+          <span className="tabular-nums">{index}</span>
+          <span className="h-px w-10 bg-current opacity-50" aria-hidden />
+          {label}
         </p>
-      )}
-      <div className="mt-6 flex justify-center">
-        <div className="h-1 w-24 bg-gradient-to-r from-transparent via-amber-500 to-transparent rounded-full" />
+        <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.04] mt-4 text-gray-100">
+          {title}
+        </h2>
+        {subtitle && (
+          <p className="mt-4 text-gray-400 text-base sm:text-lg leading-relaxed max-w-2xl">{subtitle}</p>
+        )}
       </div>
-    </Wrapper>
+      {aside && <div className="shrink-0">{aside}</div>}
+    </motion.div>
   )
 }
