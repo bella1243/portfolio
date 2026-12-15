@@ -8,7 +8,7 @@ export default function Experience() {
       <div className="max-w-4xl mx-auto">
         <SectionHeading
           title="Experience"
-          subtitle="Professional internships and hands-on industry experience"
+          subtitle="Software engineering, systems administration, and industry internships"
           icon={Briefcase}
         />
 

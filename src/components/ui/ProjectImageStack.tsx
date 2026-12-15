@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, Expand, ImageIcon } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useSwipeNavigation } from '../../hooks/useSwipeNavigation'
 
 interface ProjectImageStackProps {
   images: string[]
+  isLoading?: boolean
   title: string
   accent: string
   gradient: string
@@ -17,6 +18,7 @@ const cardBase =
 
 export default function ProjectImageStack({
   images,
+  isLoading = false,
   title,
   accent,
   gradient,
@@ -26,6 +28,10 @@ export default function ProjectImageStack({
   const [active, setActive] = useState(0)
   const count = images.length
 
+  useEffect(() => {
+    setActive(0)
+  }, [images])
+
   const goNext = () => setActive((i) => (i + 1) % count)
   const goPrev = () => setActive((i) => (i - 1 + count) % count)
 
@@ -33,6 +39,26 @@ export default function ProjectImageStack({
     enabled: count > 1,
     onTap: () => onOpenLightbox(active),
   })
+
+  if (isLoading) {
+    return (
+      <div className="relative mx-auto w-full max-w-[380px]" aria-busy="true" aria-label="Loading project photos">
+        <div
+          className={`relative aspect-[3/4] overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br ${gradient} shadow-xl animate-pulse`}
+        >
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-gray-400">
+            <div
+              className="w-14 h-14 rounded-2xl flex items-center justify-center border border-white/15"
+              style={{ backgroundColor: `${accent}26` }}
+            >
+              <Icon className="w-7 h-7 text-amber-400/80" />
+            </div>
+            <span className="text-xs tracking-wide text-gray-400">Loading preview…</span>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   if (count === 0) {
     return (
@@ -137,7 +163,7 @@ export default function ProjectImageStack({
                   className="h-full w-full object-cover pointer-events-none"
                   width={420}
                   height={560}
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
                   draggable={false}
                 />

@@ -128,17 +128,25 @@ export default function ProjectModal({ project, Icon, onClose }: ProjectModalPro
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
   const [demoMenuOpen, setDemoMenuOpen] = useState(false)
   const [images, setImages] = useState<string[]>([])
+  const [imagesLoading, setImagesLoading] = useState(false)
   const demoMenuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let cancelled = false
-    if (!project) {
+    if (!project || project.hideImages) {
       setImages([])
+      setImagesLoading(false)
       return
     }
-    resolveProjectImages(project).then((urls) => {
-      if (!cancelled) setImages(urls)
-    })
+    setImages([])
+    setImagesLoading(true)
+    resolveProjectImages(project)
+      .then((urls) => {
+        if (!cancelled) setImages(urls)
+      })
+      .finally(() => {
+        if (!cancelled) setImagesLoading(false)
+      })
     return () => {
       cancelled = true
     }
@@ -350,6 +358,7 @@ export default function ProjectModal({ project, Icon, onClose }: ProjectModalPro
                     <div className="relative lg:justify-self-end w-full">
                       <ProjectImageStack
                         images={images}
+                        isLoading={imagesLoading}
                         title={project.title}
                         accent={project.accent}
                         gradient={project.gradient}

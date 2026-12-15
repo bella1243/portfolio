@@ -24,7 +24,7 @@ export const skillCategories: SkillCategory[] = [
       'HTML',
       'CSS',
       'React',
-      'JavaScript',
+      'Tailwind CSS',
       'Firebase',
       'Responsive Design',
     ],

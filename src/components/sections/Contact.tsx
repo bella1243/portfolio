@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Mail, Linkedin, Github, MapPin, Send, CheckCircle, AlertCircle, Loader2 } from 'lucide-react'
+import { Mail, Linkedin, Github, MapPin, Send, CheckCircle, AlertCircle, Loader2, Copy, Check } from 'lucide-react'
 import SectionHeading from '../ui/SectionHeading'
 import { profile } from '../../data/profile'
 import { submitContactForm } from '../../lib/contact'
@@ -15,6 +15,17 @@ export default function Contact() {
   const [formData, setFormData] = useState(emptyForm)
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState('')
+  const [copiedEmail, setCopiedEmail] = useState(false)
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email)
+      setCopiedEmail(true)
+      setTimeout(() => setCopiedEmail(false), 2000)
+    } catch {
+      // Clipboard API unavailable
+    }
+  }
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -60,7 +71,7 @@ export default function Contact() {
                 <div className="p-2.5 sm:p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 shrink-0">
                   <info.icon className="w-5 h-5 sm:w-6 sm:h-6 text-amber-400" />
                 </div>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="text-sm text-gray-500">{info.label}</p>
                   {info.href ? (
                     <a
@@ -75,6 +86,26 @@ export default function Contact() {
                     <p className="text-gray-200 font-medium">{info.value}</p>
                   )}
                 </div>
+                {info.label === 'Email' && (
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    aria-label="Copy email address"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-gray-300 hover:border-amber-500/35 hover:text-amber-400 transition-colors shrink-0"
+                  >
+                    {copiedEmail ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-amber-400" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        Copy
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
             ))}
           </div>
