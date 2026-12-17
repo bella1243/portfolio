@@ -7,19 +7,20 @@ const THEME_COLORS: Record<Theme, string> = {
   light: '#ece8e2',
 }
 
+/** Only set when the visitor picks a theme with the toggle (the old "theme" key was saved automatically). */
+const STORAGE_KEY = 'theme-choice'
+
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(() => {
     if (typeof window === 'undefined') return 'light'
-    const stored = localStorage.getItem('theme') as Theme | null
-    if (stored === 'dark' || stored === 'light') return stored
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    const stored = localStorage.getItem(STORAGE_KEY) as Theme | null
+    return stored === 'dark' ? 'dark' : 'light'
   })
 
   useEffect(() => {
     const root = document.documentElement
     root.classList.remove('light', 'dark')
     root.classList.add(theme)
-    localStorage.setItem('theme', theme)
 
     const metaTheme = document.querySelector('meta[name="theme-color"]')
     if (metaTheme) {
@@ -27,7 +28,12 @@ export function useTheme() {
     }
   }, [theme])
 
-  const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
+  const toggleTheme = () =>
+    setTheme((t) => {
+      const next = t === 'dark' ? 'light' : 'dark'
+      localStorage.setItem(STORAGE_KEY, next)
+      return next
+    })
 
   return { theme, toggleTheme }
 }

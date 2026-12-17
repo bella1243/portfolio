@@ -57,8 +57,6 @@ export default function Contact({ theme }: { theme: 'dark' | 'light' }) {
     <section id="contact" className="section-padding relative" aria-label="Contact">
       <div className="max-w-6xl mx-auto">
         <SectionHeading
-          index="06"
-          label="Contact"
           title={
             <>
               Let&apos;s build <span className="gradient-text">something</span> together

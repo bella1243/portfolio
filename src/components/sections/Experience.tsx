@@ -7,8 +7,6 @@ export default function Experience() {
     <section id="experience" className="section-padding relative" aria-label="Experience">
       <div className="max-w-6xl mx-auto">
         <SectionHeading
-          index="03"
-          label="Experience"
           title="Where I've worked"
           subtitle="Software engineering, systems administration and industry internships."
         />

@@ -70,8 +70,6 @@ export default function Projects() {
     <section id="projects" className="section-padding relative" aria-label="Projects">
       <div className="max-w-6xl mx-auto">
         <SectionHeading
-          index="04"
-          label="Projects"
           title="Selected work"
           subtitle="IoT, hardware communication, networking and web applications. Open any project for the full case study."
         />

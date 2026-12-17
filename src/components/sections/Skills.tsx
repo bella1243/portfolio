@@ -11,8 +11,6 @@ export default function Skills() {
     <section id="skills" className="section-padding relative" aria-label="Skills">
       <div className="max-w-6xl mx-auto">
         <SectionHeading
-          index="02"
-          label="Skills"
           title="Skills & expertise"
           subtitle="Programming, networking, security and electrical engineering, the full stack from signal to software."
         />

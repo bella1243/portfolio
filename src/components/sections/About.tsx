@@ -49,8 +49,6 @@ export default function About({ theme }: { theme: 'dark' | 'light' }) {
     <section id="about" className="section-padding relative" aria-label="About me">
       <div className="max-w-6xl mx-auto min-w-0">
         <SectionHeading
-          index="01"
-          label="About"
           title={
             <>
               Where hardware meets <span className="gradient-text">intelligent software</span>

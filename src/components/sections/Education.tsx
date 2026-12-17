@@ -14,8 +14,6 @@ export default function Education() {
     <section id="education" className="section-padding relative" aria-label="Education and certifications">
       <div className="max-w-6xl mx-auto">
         <SectionHeading
-          index="05"
-          label="Education"
           title="Education & certifications"
           subtitle="Academic background and professional qualifications."
         />
